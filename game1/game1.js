@@ -6,6 +6,9 @@ const ctx = canvasElement.getContext("2d");
 canvasElement.height = 500;
 canvasElement.width = 500;
 
+// wait for canvas to render
+setTimeout(() => {}, 0);
+
 // position of ground
 const ground_x = 0;
 const ground_height = 100;
@@ -37,10 +40,41 @@ const increment_difficulty = 0.005;
 let difficulty = init_difficulty; // speed of obstacle
 
 // event listeners
-window.addEventListener("keydown", catch_keydown);
+window.addEventListener("keydown", respond_to_keydown);
+window.addEventListener("touchstart", respond_to_touch);
+canvasElement.addEventListener("click", respond_to_click);
 
-// user control
-function catch_keydown(event) {
+function respond_to_click() {
+  // if game hasn't started, start it.
+  start_game();
+  // if game is over, you can restart it.
+  restart_game();
+  // if started and game is not over, jump.
+  jump();
+}
+
+function respond_to_touch() {
+  // if game hasn't started, start it.
+  start_game();
+  // if game is over, you can restart it.
+  restart_game();
+  // if started and game is not over, jump.
+  jump();
+}
+
+function respond_to_keydown(event) {
+  // space is pressed
+  if (event.key == " ") {
+    event.preventDefault();
+    start_game();
+    jump();
+  }
+
+  // r is pressed and game is over
+  if (event.key == "r") {
+    restart_game();
+  }
+
   // right arrow is pressed
   /*if (event.keyCode == 39 && user_x < 250) {
 		user_x += 5;
@@ -50,21 +84,17 @@ function catch_keydown(event) {
 		user_x -= 5;
 	}*/
   // up arrow is pressed
-  // space is pressed
-  if (event.key == " ") {
-    event.preventDefault();
-    if (!start) {
-      window.requestAnimationFrame(update_canvas);
-      start = true;
-    }
-    if (user_y == ground_y - user_height && !game_over && start) {
-      velocity = 15;
-      score += 1;
-    }
-  }
+}
 
-  // r is pressed and game is over
-  if (event.key == "r" && game_over) {
+function start_game() {
+  if (!start) {
+    window.requestAnimationFrame(update_canvas);
+    start = true;
+  }
+}
+
+function restart_game() {
+  if (game_over) {
     // start new game
     game_over = false;
     obstacle_x = canvasElement.width + 100;
@@ -75,12 +105,19 @@ function catch_keydown(event) {
   }
 }
 
+function jump() {
+  if (user_y == ground_y - user_height && !game_over && start) {
+    velocity = 15;
+    score += 1;
+  }
+}
+
 draw_canvas();
 ctx.font = "24px serif";
 ctx.fillStyle = "#454545";
 ctx.textAlign = "center";
 ctx.fillText(
-  "press space to start",
+  "click, tap, or press space to start",
   canvasElement.width / 2,
   canvasElement.height / 2,
 );
@@ -121,11 +158,14 @@ function update_canvas() {
     ctx.font = "24px serif";
     ctx.fillStyle = "#454545";
     ctx.fillText(
-      "press r to restart",
+      "click, tap, or press r to restart",
       canvasElement.width / 2,
       canvasElement.height / 2 + 35,
     );
     ctx.fillStyle = "black";
+
+    // wait so user can read game over
+    setTimeout(() => {}, 300);
   }
 
   window.requestAnimationFrame(update_canvas);
