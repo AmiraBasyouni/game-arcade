@@ -1,4 +1,4 @@
-// assigning canvas and context to variables
+// get canvas element then retrieve its context
 const canvasElement = document.getElementById("game-canvas");
 const ctx = canvasElement.getContext("2d");
 
@@ -11,19 +11,12 @@ let game_started = false;
 let game_over = false;
 let score = 0;
 
-// position of obstacle
-let pillar_obstacle = {
-  x: canvasElement.width,
-  y: 0,
-  width: 60,
-  height: canvasElement.height,
-  gap_size: 80,
-  gap_position: 0,
-};
-
+// initial states:
 const INITIAL_USER_VELOCITY = 4; // prevents user from falling too quickly once game starts
 const INITIAL_USER_X = 50;
 const INITIAL_USER_Y = 150;
+const JUMP_UP_VELOCITY = 9;
+const gravity = 1;
 
 // position of user
 const bird_img = new Image();
@@ -36,30 +29,55 @@ let user = {
   velocity: INITIAL_USER_VELOCITY,
 };
 
+// position of obstacle
+let pillar_obstacle = {
+  x: canvasElement.width,
+  y: 0,
+  width: 60,
+  height: canvasElement.height,
+  gap_size: 80,
+  gap_position: 0,
+};
 const MIN_GAP_SIZE = user.height + 70;
-const JUMP_UP_VELOCITY = 9;
-
-const gravity = 1;
 
 // event listeners
-window.addEventListener("keydown", catch_keydown);
-function catch_keydown(event) {
-  // if spacebar is pressed
-  if (event.keyCode == 32) {
-    // start game once spacebar is pressed
-    if (!game_started) {
-      window.requestAnimationFrame(update_canvas);
-      game_started = true;
-    }
-    // only respond to spacebar while within canvas and not game_over
-    if (user.y < canvasElement.height && game_started && !game_over) {
-      user.velocity = JUMP_UP_VELOCITY;
-    }
+window.addEventListener("keydown", respond_to_keydown);
+canvasElement.addEventListener("click", respond_to_click);
+
+function respond_to_keydown(event) {
+  // if space-key is pressed
+  if (event.key == " ") {
+    // don't scroll
+    event.preventDefault();
+    // trigger start game
+    start_game();
+    // trigger flap
+    flap();
+  }
+
+  // if r-key is pressed and game is over
+  if (event.key == "r") {
+    restart_game();
   }
 }
 
-canvasElement.addEventListener("click", catch_click);
-function catch_click(event) {
+function start_game() {
+  // proceed if game did not start yet
+  if (!game_started) {
+    window.requestAnimationFrame(update_canvas);
+    game_started = true;
+  }
+}
+
+function flap() {
+  // only respond to space-bar while within canvas and not game_over
+  if (user.y < canvasElement.height && game_started && !game_over) {
+    user.velocity = JUMP_UP_VELOCITY;
+  }
+}
+
+function restart_game() {
+  // proceed on game over
   if (game_over) {
     // I added 100 to account for user moving their hand from the mouse to the spacebar
     pillar_obstacle.x = canvasElement.width + 100;
@@ -69,6 +87,13 @@ function catch_click(event) {
     score = 0;
     game_over = false;
   }
+  ctx.fillStyle = "black";
+}
+
+function respond_to_click(event) {
+  start_game();
+  restart_game();
+  flap();
 }
 
 function draw_pillar_obstacle(gap_y_position, gap_size) {
@@ -197,7 +222,7 @@ function update_canvas() {
 }
 
 function game_over_message() {
-  // writing game over
+  // write game over
   ctx.font = "48px serif";
   ctx.textAlign = "center";
   ctx.fillStyle = "white";
@@ -208,22 +233,21 @@ function game_over_message() {
     canvasElement.width / 2,
     canvasElement.height / 2,
   );
-  // writing click on canvas to restart
-  ctx.font = "32px serif";
-  ctx.fillStyle = "white";
+  // write restart instructions
+  ctx.font = "28px serif";
+  ctx.fillStyle = "#454545";
   ctx.fillText(
-    "click on canvas to restart",
+    "click on canvas or press r to restart",
     canvasElement.width / 2,
     canvasElement.height / 2 + 35,
   );
-  ctx.strokeStyle = "#454545";
-  ctx.strokeText(
-    "click on canvas to restart",
+/*  ctx.strokeText(
+    "click on canvas or press r to restart",
     canvasElement.width / 2,
     canvasElement.height / 2 + 35,
   );
-  ctx.strokeStyle = "black";
-  ctx.fillStyle = "black";
+  */
+  ctx.fillStyle = "#919191";
 }
 
 function draw_startMessage() {
@@ -231,7 +255,7 @@ function draw_startMessage() {
   ctx.fillStyle = "#454545";
   ctx.textAlign = "center";
   ctx.fillText(
-    "press space to start",
+    "click on canvas or press space to start",
     canvasElement.width / 2,
     canvasElement.height / 2,
   );
