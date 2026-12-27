@@ -38,7 +38,6 @@ let difficulty = init_difficulty; // speed of obstacle
 
 // event listeners
 window.addEventListener("keydown", catch_keydown);
-canvasElement.addEventListener("click", catch_click);
 
 // user control
 function catch_keydown(event) {
@@ -63,6 +62,17 @@ function catch_keydown(event) {
       score += 1;
     }
   }
+
+  // r is pressed and game is over
+  if (event.key == "r" && game_over) {
+    // start new game
+    game_over = false;
+    obstacle_x = canvasElement.width + 100;
+    velocity = 0;
+    user_y = ground_y - user_height;
+    score = 0;
+    difficulty = init_difficulty;
+  }
 }
 
 draw_canvas();
@@ -75,18 +85,6 @@ ctx.fillText(
   canvasElement.height / 2,
 );
 ctx.fillStyle = "black";
-
-// start new game
-function catch_click() {
-  if (game_over) {
-    game_over = false;
-    obstacle_x = canvasElement.width + 100;
-    velocity = 0;
-    user_y = ground_y - user_height;
-    score = 0;
-    difficulty = init_difficulty;
-  }
-}
 
 function update_canvas() {
   if (!game_over) {
@@ -123,7 +121,7 @@ function update_canvas() {
     ctx.font = "24px serif";
     ctx.fillStyle = "#454545";
     ctx.fillText(
-      "click to restart",
+      "press r to restart",
       canvasElement.width / 2,
       canvasElement.height / 2 + 35,
     );
