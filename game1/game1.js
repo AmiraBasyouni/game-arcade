@@ -6,8 +6,15 @@ const ctx = canvasElement.getContext("2d");
 canvasElement.height = 500;
 canvasElement.width = 500;
 
-// wait for canvas to render
-setTimeout(() => {}, 300);
+// game status
+let start = false;
+let game_over = false;
+let score = 0;
+
+// initial states:
+const init_difficulty = 4.5;
+const increment_difficulty = 0.005;
+let difficulty = init_difficulty; // speed of obstacle
 
 // position of ground
 const ground_x = 0;
@@ -31,46 +38,23 @@ const obstacle_width = 18;
 let obstacle_x = canvasElement.width;
 const obstacle_y = ground_y - obstacle_height;
 
-// game status
-let start = false;
-let game_over = false;
-let score = 0;
-const init_difficulty = 4.5;
-const increment_difficulty = 0.005;
-let difficulty = init_difficulty; // speed of obstacle
-
 // event listeners
 window.addEventListener("keydown", respond_to_keydown);
-canvasElement.addEventListener("touchstart", respond_to_touch);
 canvasElement.addEventListener("click", respond_to_click);
-
-function respond_to_click() {
-  // if game hasn't started, start it.
-  start_game();
-  // if game is over, you can restart it.
-  restart_game();
-  // if started and game is not over, jump.
-  jump();
-}
-
-function respond_to_touch() {
-  // if game hasn't started, start it.
-  start_game();
-  // if game is over, you can restart it.
-  restart_game();
-  // if started and game is not over, jump.
-  jump();
-}
+canvasElement.addEventListener("touchstart", respond_to_touch);
 
 function respond_to_keydown(event) {
-  // space is pressed
+  // if space-key is pressed
   if (event.key == " ") {
+    // don't scroll
     event.preventDefault();
+    // trigger start game
     start_game();
+    // trigger jump
     jump();
   }
 
-  // r is pressed and game is over
+  // if r-key is pressed and game is over
   if (event.key == "r") {
     restart_game();
   }
@@ -85,6 +69,22 @@ function respond_to_keydown(event) {
 	}*/
   // up arrow is pressed
 }
+function respond_to_click() {
+  // trigger start.
+  start_game();
+  // trigger restart.
+  restart_game();
+  // trigger jump.
+  jump();
+}
+function respond_to_touch() {
+  // if game hasn't started, start it.
+  start_game();
+  // if game is over, you can restart it.
+  restart_game();
+  // if started and game is not over, jump.
+  jump();
+}
 
 function start_game() {
   if (!start) {
@@ -92,7 +92,6 @@ function start_game() {
     start = true;
   }
 }
-
 function restart_game() {
   if (game_over) {
     // start new game
@@ -104,7 +103,6 @@ function restart_game() {
     difficulty = init_difficulty;
   }
 }
-
 function jump() {
   if (user_y == ground_y - user_height && !game_over && start) {
     velocity = 15;
@@ -148,6 +146,7 @@ function update_canvas() {
     user_y > obstacle_y - obstacle_height
   ) {
     game_over = true;
+    // write "game over"
     ctx.font = "48px serif";
     ctx.textAlign = "center";
     ctx.strokeText(
@@ -155,6 +154,7 @@ function update_canvas() {
       canvasElement.width / 2,
       canvasElement.height / 2,
     );
+    // write restart instructions
     ctx.font = "24px serif";
     ctx.fillStyle = "#454545";
     ctx.fillText(
