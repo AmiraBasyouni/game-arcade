@@ -7,7 +7,7 @@ canvasElement.height = 500;
 canvasElement.width = 500;
 
 // wait for canvas to render
-setTimeout(() => {}, 0);
+setTimeout(() => {}, 300);
 
 // position of ground
 const ground_x = 0;
@@ -41,7 +41,7 @@ let difficulty = init_difficulty; // speed of obstacle
 
 // event listeners
 window.addEventListener("keydown", respond_to_keydown);
-window.addEventListener("touchstart", respond_to_touch);
+canvasElement.addEventListener("touchstart", respond_to_touch);
 canvasElement.addEventListener("click", respond_to_click);
 
 function respond_to_click() {
