@@ -4,6 +4,11 @@
     "format:check": "prettier --check ."
   },
   "devDependencies": {
+    "@eslint/css": "^2.0.1",
+    "@eslint/js": "^10.0.1",
+    "@eslint/json": "^2.1.2",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
     "prettier": "3.10.3"
   }
 }
