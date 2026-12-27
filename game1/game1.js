@@ -39,7 +39,6 @@ let difficulty = init_difficulty; // speed of obstacle
 // event listeners
 window.addEventListener("keydown", catch_keydown);
 canvasElement.addEventListener("click", catch_click);
-//window.addEventListener("keyup", catch_keyup)
 
 // user control
 function catch_keydown(event) {
@@ -53,7 +52,8 @@ function catch_keydown(event) {
 	}*/
   // up arrow is pressed
   // space is pressed
-  if (event.keyCode == 32) {
+  if (event.key == " ") {
+    event.preventDefault();
     if (!start) {
       window.requestAnimationFrame(update_canvas);
       start = true;
@@ -77,7 +77,7 @@ ctx.fillText(
 ctx.fillStyle = "black";
 
 // start new game
-function catch_click(event) {
+function catch_click() {
   if (game_over) {
     game_over = false;
     obstacle_x = canvasElement.width + 100;
