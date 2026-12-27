@@ -43,6 +43,7 @@ const MIN_GAP_SIZE = user.height + 70;
 // event listeners
 window.addEventListener("keydown", respond_to_keydown);
 canvasElement.addEventListener("click", respond_to_click);
+canvasElement.addEventListener("touchstart", respond_to_touch);
 
 function respond_to_keydown(event) {
   // if space-key is pressed
@@ -59,6 +60,16 @@ function respond_to_keydown(event) {
   if (event.key == "r") {
     restart_game();
   }
+}
+function respond_to_click() {
+  start_game();
+  restart_game();
+  flap();
+}
+function respond_to_touch() {
+  start_game();
+  restart_game();
+  flap();
 }
 
 function start_game() {
@@ -88,12 +99,6 @@ function restart_game() {
     game_over = false;
   }
   ctx.fillStyle = "black";
-}
-
-function respond_to_click(event) {
-  start_game();
-  restart_game();
-  flap();
 }
 
 function draw_pillar_obstacle(gap_y_position, gap_size) {
@@ -241,7 +246,7 @@ function game_over_message() {
     canvasElement.width / 2,
     canvasElement.height / 2 + 35,
   );
-/*  ctx.strokeText(
+  /*  ctx.strokeText(
     "click on canvas or press r to restart",
     canvasElement.width / 2,
     canvasElement.height / 2 + 35,
