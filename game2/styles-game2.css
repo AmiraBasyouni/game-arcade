@@ -19,6 +19,9 @@ canvas {
   background-color: white;
   max-width: 500px;
   width: 80%;
+  margin: 20px auto;
+  border-style: solid;
+  display: block;
 }
 
 a:link,
@@ -54,12 +57,6 @@ h2 {
     0px -1px 2px black,
     1px 0px 2px black,
     0px 1px 2px black;
-}
-
-canvas {
-  margin: 20px auto;
-  border-style: solid;
-  display: block;
 }
 
 section {
