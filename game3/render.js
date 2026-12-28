@@ -1,10 +1,10 @@
-var canvas = document.getElementsByTagName("canvas")[0];
+const canvas = document.getElementById("game-canvas");
 canvas.width = 300;
 canvas.height = 600;
-var ctx = canvas.getContext("2d");
-var W = 300,
+const ctx = canvas.getContext("2d");
+const W = 300,
   H = 600;
-var BLOCK_W = W / COLS,
+const BLOCK_W = W / COLS,
   BLOCK_H = H / ROWS;
 
 // draw a single square at (x, y)
@@ -29,8 +29,8 @@ function render() {
 
   ctx.fillStyle = "black";
   ctx.strokeStyle = "white";
-  for (var y = 0; y < 4; ++y) {
-    for (var x = 0; x < 4; ++x) {
+  for (let y = 0; y < 4; ++y) {
+    for (let x = 0; x < 4; ++x) {
       if (current[y][x]) {
         ctx.fillStyle = "black";
         drawBlock(currentX + x, currentY + y);
@@ -42,22 +42,16 @@ function render() {
   }
 }
 
-let game_started = false;
-// event listener to start the game
-canvas.addEventListener("click", catch_click);
-
-function catch_click() {
-  if (!game_started) {
-    newGame();
-    game_started = true;
-  }
-}
-
 function start_game_message() {
   ctx.font = "24px serif";
   ctx.fillStyle = "#454545";
   ctx.textAlign = "center";
-  ctx.fillText("click on canvas to start", canvas.width / 2, canvas.height / 2);
+  ctx.fillText("click on canvas", canvas.width / 2, canvas.height / 2);
+  ctx.fillText(
+    "and press enter to start",
+    canvas.width / 2,
+    canvas.height / 2 + 35,
+  );
   ctx.fillStyle = "black";
 }
 

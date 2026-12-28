@@ -5,10 +5,23 @@
 }
 
 body {
+  background-color: #231942;
+}
+
+main {
   background-image: url("https://wallpapers.com/images/high/pixel-background-dydt7w471f7t63js.webp");
   background-repeat: no-repeat;
   background-size: cover;
-  background-color: #231942;
+  padding: 20px 0px;
+}
+
+canvas {
+  background-color: white;
+  max-width: 300px;
+  width: 80%;
+  margin: 20px auto;
+  border-style: solid;
+  display: block;
 }
 
 a:link,
@@ -56,30 +69,26 @@ h2 {
   cursor: pointer;
 }
 
-canvas {
-  background-color: white;
-  margin: 20px auto;
-  border-style: solid;
-  display: block;
-}
-
 section {
   text-align: center;
   border-style: solid;
-  border-radius: 25px;
-  margin: 10px 70px;
-  padding: 30px;
-  background-image: linear-gradient(#fbf090, #ff6aa7);
-  color: black;
+  padding: 30px 0px;
+  max-width: 500px;
+  margin: 0px auto;
+  background-color: #130e26;
+  color: white;
+  width: 80%;
 }
 
 p {
   margin-top: 10px;
+  padding: 0px 15px;
 }
 
 footer {
   text-align: center;
   color: white;
+  margin-top: 20px;
 }
 
 footer > a:link,

@@ -119,6 +119,14 @@ function clearLines() {
   }
 }
 
+let game_started = false;
+function start_game() {
+  if (!game_started) {
+    newGame();
+    game_started = true;
+  }
+}
+
 function keyPress(key) {
   switch (key) {
     case "left":
@@ -147,6 +155,9 @@ function keyPress(key) {
         ++currentY;
       }
       tick();
+      break;
+    case "start or pause":
+      start_game();
       break;
   }
 }
@@ -183,13 +194,6 @@ function valid(offsetX, offsetY, newCurrent) {
   }
   return true;
 }
-
-/*
-function playButtonClicked() {
-    newGame();
-    document.getElementById("playbutton").disabled = true;
-}
-*/
 
 function newGame() {
   clearAllIntervals();
