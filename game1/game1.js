@@ -43,7 +43,7 @@ const obstacle = {
 };
 
 // event listeners
-window.addEventListener("keydown", respond_to_keydown);
+canvasElement.addEventListener("keydown", respond_to_keydown);
 canvasElement.addEventListener("click", respond_to_click);
 canvasElement.addEventListener("touchstart", respond_to_touch);
 
@@ -52,8 +52,11 @@ function respond_to_keydown(event) {
   if (event.key == " ") {
     // don't scroll
     event.preventDefault();
-    start_game();
-    jump();
+    if (game.status === "preview") {
+      start_game();
+    } else if (game.status === "playing") {
+      jump();
+    }
   }
 
   // if r-key is pressed and game is over
@@ -213,7 +216,14 @@ function move_obstacle() {
   }
 }
 
+obstacle_img.onload = () => {
+  obstacle.height = obstacle_img.height;
+  obstacle.width = obstacle_img.width;
+  obstacle.y.position = ground.y - obstacle_img.height;
+};
 user_img.onload = () => {
+  user.height = user_img.height;
+  user.width = user_img.width;
   user.y.position = ground.y - user_img.height;
   draw_canvas();
 };
