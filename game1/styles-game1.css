@@ -19,6 +19,7 @@ canvas {
   background-color: white;
   max-width: 500px;
   width: 80%;
+  height: 80%;
   margin: 20px auto;
   border-style: solid;
   display: block;

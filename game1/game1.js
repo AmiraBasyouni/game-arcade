@@ -2,41 +2,45 @@
 const canvasElement = document.getElementById("game-canvas");
 const ctx = canvasElement.getContext("2d");
 
-// setting canvas dimensions
-canvasElement.height = 500;
-canvasElement.width = 500;
-
-// game status
-let start = false;
-let game_over = false;
-let score = 0;
-
 // initial states:
-const init_difficulty = 4.5;
-const increment_difficulty = 0.005;
-let difficulty = init_difficulty; // speed of obstacle
+const INITIAL_OBSTACLE_X_POSITION = canvasElement.width + 100;
+const INITIAL_OBSTACLE_SPEED = 2.5;
+const INCREMENT_OBSTACLE_SPEED = 0.005;
 
-// position of ground
-const ground_x = 0;
-const ground_height = 100;
-const ground_y = canvasElement.height - ground_height;
+// Game status
+const game = {
+  status: "preview",
+  score: 0,
+  difficulty: INITIAL_OBSTACLE_SPEED,
+};
 
-// position of user
-const img = new Image();
-img.src = "./dino-bigger.png";
-const user_height = img.height;
-const user_width = img.width;
-let user_x = 50;
-let user_y = ground_y - user_height;
-let velocity = 0;
+// Ground
+const GROUND_HEIGHT = 100;
+const ground = {
+  x: 0,
+  height: GROUND_HEIGHT,
+  y: canvasElement.height - GROUND_HEIGHT,
+};
 
-// position of obstacle
-const img_obstacle = new Image();
-img_obstacle.src = "./obstacle.png";
-const obstacle_height = 48;
-const obstacle_width = 18;
-let obstacle_x = canvasElement.width;
-const obstacle_y = ground_y - obstacle_height;
+// User
+const user_img = new Image();
+user_img.src = "./dino-bigger.png";
+const user = {
+  height: user_img.height,
+  width: user_img.width,
+  x: { position: 50 },
+  y: { position: ground.y - user_img.height, velocity: 0 },
+};
+
+// Obstacle
+const obstacle_img = new Image();
+obstacle_img.src = "./obstacle.png";
+const obstacle = {
+  height: obstacle_img.height,
+  width: obstacle_img.width,
+  x: { position: INITIAL_OBSTACLE_X_POSITION },
+  y: { position: ground.y - obstacle_img.height },
+};
 
 // event listeners
 window.addEventListener("keydown", respond_to_keydown);
@@ -48,9 +52,7 @@ function respond_to_keydown(event) {
   if (event.key == " ") {
     // don't scroll
     event.preventDefault();
-    // trigger start game
     start_game();
-    // trigger jump
     jump();
   }
 
@@ -59,93 +61,128 @@ function respond_to_keydown(event) {
     restart_game();
   }
 
-  // right arrow is pressed
-  /*if (event.keyCode == 39 && user_x < 250) {
-		user_x += 5;
-	}
-	// left arrow is pressed
-	if (event.keyCode == 37 && user_x > 0){
-		user_x -= 5;
-	}*/
-  // up arrow is pressed
+  /*
+   // right arrow is pressed
+   if (event.keyCode == 39 && user_x < 250) {
+	user_x += 5;
+    }
+    // left arrow is pressed
+    if (event.keyCode == 37 && user_x > 0){
+	user_x -= 5;
+    }
+    // up arrow is pressed
+  */
 }
 function respond_to_click() {
-  // trigger start.
-  start_game();
-  // trigger restart.
-  restart_game();
-  // trigger jump.
-  jump();
+  switch (game.status) {
+    case "preview": {
+      start_game();
+      break;
+    }
+    case "playing": {
+      jump();
+      break;
+    }
+    case "gameOver": {
+      restart_game();
+    }
+  }
 }
 function respond_to_touch() {
-  // if game hasn't started, start it.
-  start_game();
-  // if game is over, you can restart it.
-  restart_game();
-  // if started and game is not over, jump.
-  jump();
+  switch (game.status) {
+    case "preview": {
+      start_game();
+      break;
+    }
+    case "playing": {
+      jump();
+      break;
+    }
+    case "gameOver": {
+      restart_game();
+    }
+  }
 }
 
 function start_game() {
-  if (!start) {
+  if (game.status === "preview") {
     window.requestAnimationFrame(update_canvas);
-    start = true;
+    game.status = "playing";
   }
 }
 function restart_game() {
-  if (game_over) {
+  if (game.status === "gameOver") {
     // start new game
-    game_over = false;
-    obstacle_x = canvasElement.width + 100;
-    velocity = 0;
-    user_y = ground_y - user_height;
-    score = 0;
-    difficulty = init_difficulty;
+    game.status = "playing";
+    obstacle.x.position = INITIAL_OBSTACLE_X_POSITION;
+    user.y.velocity = 0;
+    user.y.position = ground.y - user.height;
+    game.score = 0;
+    game.difficulty = INITIAL_OBSTACLE_SPEED;
   }
 }
 function jump() {
-  if (user_y == ground_y - user_height && !game_over && start) {
-    velocity = 15;
-    score += 1;
+  // if user is on the ground, and the game is ongoing:
+  if (user.y.position == ground.y - user.height && game.status === "playing") {
+    user.y.velocity = 15;
+    game.score += 1;
   }
 }
 
-draw_canvas();
-ctx.font = "24px serif";
-ctx.fillStyle = "#454545";
-ctx.textAlign = "center";
-ctx.fillText(
-  "click, tap, or press space to start",
-  canvasElement.width / 2,
-  canvasElement.height / 2,
-);
-ctx.fillStyle = "black";
+function draw_canvas() {
+  // clear canvas
+  ctx.clearRect(0, 0, canvasElement.width, canvasElement.height);
+
+  // draw ground, user, and obstacle
+  ctx.fillRect(ground.x, ground.y, canvasElement.width, ground.height);
+  ctx.drawImage(user_img, user.x.position, user.y.position);
+  ctx.drawImage(obstacle_img, obstacle.x.position, obstacle.y.position);
+
+  // print score
+  ctx.font = "16px serif";
+  ctx.textAlign = "end";
+  ctx.fillText(`score: ${game.score}`, canvasElement.width - 10, 20);
+
+  if (game.status === "preview") {
+    ctx.font = "24px serif";
+    ctx.fillStyle = "#454545";
+    ctx.textAlign = "center";
+    ctx.fillText(
+      "click, tap, or press space to start",
+      canvasElement.width / 2,
+      canvasElement.height / 2,
+    );
+    ctx.fillStyle = "black";
+  }
+}
+
+function isCollision() {
+  const isYCollision = obstacle.y.position - obstacle.height < user.y.position;
+  const isXCollision =
+    user.x.position + user.width >= obstacle.x.position &&
+    user.x.position <= obstacle.x.position;
+  return isYCollision && isXCollision;
+}
 
 function update_canvas() {
-  if (!game_over) {
-    move_obstacle();
-
-    // gravity: user descends
-    user_y -= velocity;
-    // gravity: if user is above ground, adjust fall speed
-    if (user_y < ground_y - user_height) {
-      velocity -= 1;
-    } else {
-      velocity = 0;
-    }
-
-    difficulty += increment_difficulty;
-  }
-
   draw_canvas();
 
+  if (game.status === "playing") {
+    move_obstacle();
+    // gravity: user descends
+    user.y.position -= user.y.velocity;
+    // gravity: if user is above ground, adjust fall speed
+    if (user.y.position < ground.y - user.height) {
+      user.y.velocity -= 1;
+    } else {
+      user.y.velocity = 0;
+    }
+    game.difficulty += INCREMENT_OBSTACLE_SPEED;
+  }
+
   // if collision occurs, game_over
-  if (
-    user_x + user_width > obstacle_x &&
-    obstacle_x > user_x &&
-    user_y > obstacle_y - obstacle_height
-  ) {
-    game_over = true;
+  if (isCollision()) {
+    game.status = "gameOver";
     // write "game over"
     ctx.font = "48px serif";
     ctx.textAlign = "center";
@@ -163,34 +200,20 @@ function update_canvas() {
       canvasElement.height / 2 + 35,
     );
     ctx.fillStyle = "black";
-
-    // wait so user can read game over
-    setTimeout(() => {}, 300);
   }
 
   window.requestAnimationFrame(update_canvas);
 }
 
-// draws canvas, ground, user, obstacle, and score
-function draw_canvas() {
-  // fillRect( x, y, width, height)
-  ctx.clearRect(0, 0, canvasElement.width, canvasElement.height); // clear canvas
-  ctx.fillRect(ground_x, ground_y, canvasElement.width, ground_height); // draw ground
-  //ctx.strokeRect(user_x, user_y, user_width, user_height); // draw user
-  ctx.drawImage(img, user_x, user_y);
-  ctx.drawImage(img_obstacle, obstacle_x, obstacle_y);
-  //ctx.fillRect(obstacle_x, obstacle_y, obstacle_width, obstacle_height); // draw obstacle
-
-  // print score
-  ctx.font = "16px serif";
-  ctx.textAlign = "end";
-  ctx.fillText(`score: ${score}`, canvasElement.width - 10, 20);
-}
-
 function move_obstacle() {
-  if (obstacle_x > -obstacle_width) {
-    obstacle_x -= difficulty;
+  if (obstacle.x.position > -obstacle.width) {
+    obstacle.x.position -= game.difficulty;
   } else {
-    obstacle_x = canvasElement.width;
+    obstacle.x.position = canvasElement.width;
   }
 }
+
+user_img.onload = () => {
+  user.y.position = ground.y - user_img.height;
+  draw_canvas();
+};
