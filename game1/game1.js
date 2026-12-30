@@ -26,20 +26,20 @@ const ground = {
 const user_img = new Image();
 user_img.src = "./dino-bigger.png";
 const user = {
-  height: user_img.height,
-  width: user_img.width,
+  height: 0,
+  width: 0,
   x: { position: 50 },
-  y: { position: ground.y - user_img.height, velocity: 0 },
+  y: { position: ground.y - 0, velocity: 0 },
 };
 
 // Obstacle
 const obstacle_img = new Image();
 obstacle_img.src = "./obstacle.png";
 const obstacle = {
-  height: obstacle_img.height,
-  width: obstacle_img.width,
+  height: 0,
+  width: 0,
   x: { position: INITIAL_OBSTACLE_X_POSITION },
-  y: { position: ground.y - obstacle_img.height },
+  y: { position: ground.y - 0 },
 };
 
 // event listeners
@@ -107,6 +107,29 @@ function respond_to_touch() {
   }
 }
 
+async function preview_game() {
+  ctx.fillStyle = "black";
+  ctx.font = "24px serif";
+  ctx.textAlign = "center";
+  ctx.fillText(
+    "loading assets...",
+    canvasElement.width / 2,
+    canvasElement.height / 2,
+  );
+
+  await loadAssets();
+  draw_canvas();
+
+  // preview message
+  ctx.fillStyle = "#454545";
+  ctx.font = "24px serif";
+  ctx.textAlign = "center";
+  ctx.fillText(
+    "click, tap, or press space to start",
+    canvasElement.width / 2,
+    canvasElement.height / 2,
+  );
+}
 function start_game() {
   if (game.status === "preview") {
     window.requestAnimationFrame(update_canvas);
@@ -133,6 +156,8 @@ function jump() {
 }
 
 function draw_canvas() {
+  ctx.fillStyle = "black";
+
   // clear canvas
   ctx.clearRect(0, 0, canvasElement.width, canvasElement.height);
 
@@ -145,18 +170,6 @@ function draw_canvas() {
   ctx.font = "16px serif";
   ctx.textAlign = "end";
   ctx.fillText(`score: ${game.score}`, canvasElement.width - 10, 20);
-
-  if (game.status === "preview") {
-    ctx.font = "24px serif";
-    ctx.fillStyle = "#454545";
-    ctx.textAlign = "center";
-    ctx.fillText(
-      "click, tap, or press space to start",
-      canvasElement.width / 2,
-      canvasElement.height / 2,
-    );
-    ctx.fillStyle = "black";
-  }
 }
 
 function isCollision() {
@@ -216,6 +229,12 @@ function move_obstacle() {
   }
 }
 
+async function loadAssets() {
+  await obstacle_img.decode();
+  await user_img.decode();
+}
+
+// fix image specifications
 obstacle_img.onload = () => {
   obstacle.height = obstacle_img.height;
   obstacle.width = obstacle_img.width;
@@ -225,5 +244,7 @@ user_img.onload = () => {
   user.height = user_img.height;
   user.width = user_img.width;
   user.y.position = ground.y - user_img.height;
-  draw_canvas();
 };
+
+// wait for assets to load before rendering
+preview_game();
