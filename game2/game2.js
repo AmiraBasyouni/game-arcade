@@ -2,10 +2,6 @@
 const canvasElement = document.getElementById("game-canvas");
 const ctx = canvasElement.getContext("2d");
 
-// setting canvas dimensions
-canvasElement.height = 500;
-canvasElement.width = 500;
-
 // game status;
 let game_started = false;
 let game_over = false;
@@ -21,11 +17,11 @@ const gravity = 1;
 // position of user
 const bird_img = new Image();
 bird_img.src = "./bird.png";
-let user = {
+const user = {
   x: INITIAL_USER_X,
   y: INITIAL_USER_Y,
-  width: bird_img.width,
-  height: bird_img.height,
+  width: 0,
+  height: 0,
   velocity: INITIAL_USER_VELOCITY,
 };
 
@@ -41,7 +37,7 @@ let pillar_obstacle = {
 const MIN_GAP_SIZE = user.height + 70;
 
 // event listeners
-window.addEventListener("keydown", respond_to_keydown);
+canvasElement.addEventListener("keydown", respond_to_keydown);
 canvasElement.addEventListener("click", respond_to_click);
 canvasElement.addEventListener("touchstart", respond_to_touch);
 
@@ -126,6 +122,7 @@ function draw_pillar_obstacle(gap_y_position, gap_size) {
 
 // renders canvas elements
 function draw_canvas() {
+  ctx.fillStyle = "black";
   // fillRect(x, y, width, height)
   ctx.clearRect(0, 0, canvasElement.width, canvasElement.height); // clear canvas
   ctx.drawImage(bird_img, user.x, user.y);
@@ -273,5 +270,30 @@ function draw_score() {
   ctx.fillText(`score: ${score}`, canvasElement.width - 10, 20);
 }
 
-draw_canvas();
-draw_startMessage();
+async function preview_game() {
+  // draw loading assets message
+  ctx.fillStyle = "black";
+  ctx.font = "24px serif";
+  ctx.textAlign = "center";
+  ctx.fillText(
+    "loading assets...",
+    canvasElement.width / 2,
+    canvasElement.height / 2,
+  );
+
+  // load asset
+  await bird_img.decode();
+
+  // loading finished! Draw canvas
+  draw_canvas();
+  draw_startMessage();
+}
+
+// fix image specifications
+bird_img.onload = () => {
+  user.height = bird_img.height;
+  user.width = bird_img.width;
+};
+
+// wait for assets to load before rendering
+preview_game();
